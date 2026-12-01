@@ -1,0 +1,98 @@
+<div id="mStart">
+  <img src="data:image/png;base64,{{BADGE256}}" alt="">
+  <div class="brand">Bee<b>DJ</b></div>
+  <p>MÚSICA · LISTAS · PILOTO AUTOMÁTICO</p>
+  <button id="mStartBtn">TOCÁ PARA EMPEZAR</button>
+</div>
+<div id="m">
+  <div id="views">
+    <!-- BUSCAR -->
+    <section class="view on" id="vSearch"><div class="wrap">
+      <header><img src="data:image/png;base64,{{BADGE96}}" alt=""><div class="brand">Bee<b>DJ</b></div><span class="offpill">SIN INTERNET</span></header>
+      <h1>Buscar</h1>
+      <form id="sForm" class="sbox"><span id="sIcon"></span><input id="sQ" type="search" placeholder="¿Qué querés escuchar?" enterkeyhint="search" autocomplete="off"></form>
+      <div id="sBody"></div>
+      <div class="note center">Música de Audius (audius.co) · los derechos son de cada artista</div>
+    </div></section>
+
+    <!-- MIS LISTAS -->
+    <section class="view" id="vLists"><div class="wrap">
+      <div id="lIndex">
+        <header><img src="data:image/png;base64,{{BADGE96}}" alt=""><div class="brand">Bee<b>DJ</b></div><span class="offpill">SIN INTERNET</span></header>
+        <h1>Mis listas</h1>
+        <div class="row2"><button id="lNew">+ NUEVA LISTA</button><button id="lAddLocal">+ DEL CELULAR</button></div>
+        <div id="lCards"></div>
+        <div class="note center" id="lUsage"></div>
+      </div>
+      <div id="lDetail" hidden>
+        <button class="back" id="lBack">← Mis listas</button>
+        <div class="lhead"><div id="lCover"></div><div class="lht"><h1 id="lName"></h1><div class="note" id="lInfo"></div></div></div>
+        <div class="row2"><button id="lPlay" class="pri">▶ REPRODUCIR</button><button id="lShuf">ALEATORIO</button></div>
+        <div class="row2"><button id="lPilot">MEZCLAR CON EL PILOTO</button><button id="lDl">DESCARGAR TODO</button></div>
+        <div class="lsmall"><button id="lAddLocal2">+ Canciones del celular</button><button id="lRen">Renombrar</button><button id="lDel" class="danger">Borrar lista</button></div>
+        <div id="lRows"></div>
+      </div>
+    </div></section>
+
+    <!-- PILOTO -->
+    <section class="view" id="vPilot"><div class="wrap">
+      <header><img src="data:image/png;base64,{{BADGE96}}" alt=""><div class="brand">Bee<b>DJ</b></div><span class="tag">PILOTO AUTOMÁTICO</span></header>
+      <div id="mStage"></div>
+      <button id="mGo">▶ ACTIVAR PILOTO</button>
+      <section class="card">
+        <div class="lbl"><span class="live" id="mLive"></span><span id="mState">APAGADO</span></div>
+        <div id="mNow">Elegí qué mezclar y tocá Activar</div>
+        <div id="mNowA"></div>
+        <div class="bar"><i id="mProg"></i></div>
+        <div class="times"><span id="mEl">0:00</span><span id="mBpm">— BPM</span><span id="mRem">-0:00</span></div>
+        <div class="nextrow">
+          <div><div class="lbl">SIGUIENTE</div><div id="mNext">—</div></div>
+          <div class="right"><div class="lbl">MEZCLA EN</div><div id="mIn">—</div></div>
+        </div>
+        <div class="xf"><span>A</span><div class="xfbar"><i id="mXf"></i></div><span>B</span></div>
+        <div class="row2"><button id="mMix">MEZCLAR YA</button><button id="mOther">OTRO TEMA</button></div>
+      </section>
+      <section class="card">
+        <h3>QUÉ MEZCLA</h3>
+        <div class="seg" data-k="source"><button data-v="net">Internet por estilo</button><button data-v="pl">Una de mis listas</button></div>
+        <div id="mNetBox"><div class="lbl">ESTILO</div><div class="chips" id="mGenres"></div>
+          <div class="note">Música de Audius · se escucha en línea · los derechos son de cada artista</div></div>
+        <div id="mPlBox"><div class="lbl">LISTA <small class="muted">(sin internet usa solo las descargadas)</small></div><div class="chips" id="mPlChips"></div></div>
+        <div class="lbl">CÓMO ELIGE LOS TEMAS</div>
+        <div class="seg" data-k="order"><button data-v="smart">Inteligente</button><button data-v="random">Al azar</button><button data-v="list">En orden</button></div>
+      </section>
+      <section class="card">
+        <h3>ESTILO DE MEZCLA</h3>
+        <div class="lbl">ONDA</div>
+        <div class="seg" data-k="style"><button data-v="alegre">Alegre / fiesta</button><button data-v="fluido">Fluido</button><button data-v="tranquilo">Tranquilo</button></div>
+        <div class="lbl">CUÁNTO SUENA CADA TEMA</div>
+        <div class="seg" data-k="len"><button data-v="90">≈ 1:30</button><button data-v="180">≈ 3 min</button><button data-v="full">Completo</button></div>
+        <div class="lbl">TRANSICIÓN</div>
+        <div class="seg" data-k="trans"><button data-v="8">Corta</button><button data-v="16">Media</button><button data-v="32">Larga</button></div>
+        <div class="lbl">EFECTOS DE FIESTA (RISER, BOCINA, FILTRO)</div>
+        <div class="seg" data-k="party"><button data-v="1">Sí</button><button data-v="0">No</button></div>
+      </section>
+      <footer>BeeDJ · Hecho por SpeedyBee</footer>
+    </div></section>
+  </div>
+
+  <div id="mini" hidden><div id="miArt" class="art"></div><div class="mm"><b id="miT"></b><span id="miA"></span></div><button id="miPlay" aria-label="Reproducir/pausar"></button><button id="miNext" aria-label="Siguiente"></button><i id="miProg"></i></div>
+  <nav id="nav">
+    <button data-v="vSearch" data-i="search" data-l="Buscar" class="on"></button>
+    <button data-v="vLists" data-i="lists" data-l="Mis listas"></button>
+    <button data-v="vPilot" data-i="bee" data-l="Piloto"></button>
+  </nav>
+</div>
+
+<div id="full"><div class="fwrap">
+  <div class="ftop"><button id="fClose" aria-label="Cerrar"></button><div id="fCtx">Reproduciendo</div><button id="fAdd" aria-label="Agregar a una lista"></button></div>
+  <div id="fArt"></div>
+  <div class="ftt"><b id="fT"></b><span id="fA"></span></div>
+  <input type="range" id="fSeek" min="0" max="1000" value="0">
+  <div class="times"><span id="fEl">0:00</span><span id="fRem">-0:00</span></div>
+  <div class="fctl"><button id="fShuf" aria-label="Aleatorio"></button><button id="fPrev" aria-label="Anterior"></button><button id="fPlay" class="big" aria-label="Reproducir/pausar"></button><button id="fNext" aria-label="Siguiente"></button><button id="fRep" aria-label="Repetir"></button></div>
+  <div class="row2"><button id="fDl">DESCARGAR</button><button id="fPilot">MEZCLAR CON EL PILOTO</button></div>
+</div></div>
+
+<div id="sheet"><div class="sbx"><div class="shandle"></div><div id="shTitle"></div><div id="shBody"></div><button class="scancel">Cancelar</button></div></div>
+<input type="file" id="mFile" accept="audio/*" multiple hidden>

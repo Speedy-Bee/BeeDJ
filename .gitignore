@@ -1,0 +1,8 @@
+fuente/windows/payload/
+*.exe.tmp
+__pycache__/
+fuente/android/proyecto/*.keystore
+fuente/android/proyecto/build/
+fuente/android/proyecto/assets/
+fuente/android/proyecto/res/mipmap-*/
+fuente/android/proyecto/*.apk

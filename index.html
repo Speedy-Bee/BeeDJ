@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeeDJ · Software para DJ gratis</title>
+<meta name="description" content="BeeDJ es un software para DJ gratis: dos decks, mixer, sincronización de BPM, piloto automático que mezcla solo y música de internet por estilos. Usalo en el navegador o instalalo en Windows.">
+<meta property="og:title" content="BeeDJ · Software para DJ gratis">
+<meta property="og:description" content="Dos decks, mixer, sync de BPM, piloto automático y música de internet por estilos. En el navegador o en Windows.">
+<meta property="og:image" content="img/beedj-social.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F0D0A">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre y directo, como un flyer de fiesta bien hecho
+   IDEA: la cabina del DJ: panal de abejas de noche, luces de miel
+   PICTURE: la captura real de BeeDJ en una consola con brillo dorado
+   COLOUR and TYPE: negro cálido, miel #EFB42A, blanco; Archivo Black + Inter
+   LAYOUT: héroe centrado con la app grande, franjas a todo el ancho */
+:root{--bg:#0F0D0A;--bg2:#17140E;--card:#1D1911;--line:#2E2818;--ink:#F6F1E4;--muted:#A79D86;--honey:#EFB42A;--honey2:#FFD261;--cyan:#3FC5F0}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+h1,h2,.brand{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.08;text-wrap:balance;margin-bottom:14px}
+.lead{color:var(--muted);font-size:18px;max-width:640px}
+/* barra */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+nav img{width:36px;height:36px}
+.brand{font-size:24px}.brand b{color:var(--honey);font-weight:400}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:15px;font-weight:600}
+nav .links a{text-decoration:none;color:var(--muted)}nav .links a:hover{color:var(--ink)}
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:14px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid transparent;transition:transform .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--honey2);outline-offset:3px}
+.btn.main{background:var(--honey);color:#140F05}
+.btn.main:hover{background:var(--honey2)}
+.btn.alt{border-color:var(--line);background:var(--card)}
+.btn.alt:hover{border-color:var(--honey)}
+.btn small{font-weight:500;opacity:.75;font-size:13px}
+/* héroe */
+.hero{position:relative;padding:clamp(40px,7vw,84px) 0 0;text-align:center;overflow:hidden;
+  background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(239,180,42,.22),transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23EFB42A' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E")}
+.hero .logo{width:96px;height:96px;margin:0 auto 18px}
+.hero h1{font-size:clamp(40px,7vw,78px);line-height:1.02;text-wrap:balance;max-width:900px;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--honey)}
+.hero .lead{margin:18px auto 30px;font-size:clamp(17px,2vw,20px)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+.shot{margin:clamp(36px,5vw,60px) auto 0;max-width:1180px;padding:0 max(4vw,18px)}
+.shot .frame{border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:10px 10px 0;background:linear-gradient(180deg,#26200F,var(--bg2));box-shadow:0 -10px 80px rgba(239,180,42,.18)}
+.shot img{border-radius:10px 10px 0 0}
+/* franjas */
+.band{padding:clamp(56px,8vw,100px) 0}
+.band.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.f .ic{width:44px;height:44px;border-radius:12px;background:rgba(239,180,42,.14);display:grid;place-items:center;margin-bottom:14px}
+.f .ic svg{width:24px;height:24px;stroke:var(--honey);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f h3{font-size:18px;margin-bottom:6px}
+.f p{color:var(--muted);font-size:15.5px}
+/* piloto */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center}
+.djs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.djs figure{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.djs figcaption{font-size:13px;color:var(--muted);padding:8px 10px;text-align:center}
+ul.check{list-style:none;margin-top:18px;display:grid;gap:10px}
+ul.check li{padding-left:30px;position:relative;color:var(--ink)}
+ul.check li::before{content:"";position:absolute;left:4px;top:8px;width:12px;height:7px;border-left:3px solid var(--honey);border-bottom:3px solid var(--honey);transform:rotate(-45deg)}
+.styles{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.styles span{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600}
+.styles span:nth-child(3n+1){border-color:rgba(239,180,42,.5)}
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;counter-reset:s}
+.steps div{counter-increment:s;padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.steps div::before{content:counter(s);font-family:"Archivo Black",sans-serif;font-size:40px;line-height:1;color:var(--honey);display:block;margin-bottom:10px}
+.steps h3{font-size:18px;margin-bottom:6px}.steps p{color:var(--muted);font-size:15.5px}
+/* descargas */
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+@media(max-width:980px){.dl{grid-template-columns:1fr}}
+.dl .f{display:flex;flex-direction:column;gap:12px}
+.dl .f .btn{align-self:flex-start;margin-top:auto}
+.req{font-size:14px;color:var(--muted)}
+kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;background:var(--bg)}
+footer{padding:40px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer .brand{font-size:20px;color:var(--ink)}
+footer .r{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:900px){.grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:600px){nav .links{display:none}.grid,.steps,.dl{grid-template-columns:1fr}.btn{width:100%}.cta{flex-direction:column}.djs figcaption{font-size:12px}footer .r{margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <img src="img/favicon.png" alt="" width="36" height="36">
+  <span class="brand">Bee<b>DJ</b></span>
+  <div class="links"><a href="#funciones">Funciones</a><a href="#piloto">Piloto automático</a><a href="#descargar">Descargar</a><a href="https://github.com/Speedy-Bee/BeeDJ">GitHub</a></div>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="img/logo.png" alt="Logo de BeeDJ" width="96" height="96">
+    <h1>Mezclá como un DJ. <em>Gratis.</em></h1>
+    <p class="lead">Dos decks, mixer con EQ y efectos, sincronización de BPM, un piloto automático que mezcla solo y música de internet por estilos. Abrilo en el navegador o instalalo en Windows o en tu celular Android.</p>
+    <div class="cta">
+      <a class="btn main" href="app/">▶ Abrir BeeDJ en el navegador</a>
+      <a class="btn alt" href="descargas/BeeDJ_Setup_1.3.0.exe" download>Descargar para Windows <small>· 400 KB</small></a>
+      <a class="btn alt" href="descargas/BeeDJ_Android_1.1.0.apk" download>Descargar para Android <small>· 230 KB</small></a>
+    </div>
+    <p class="note">Versión 1.3.0 · Funciona mejor en Chrome o Edge · No hace falta registrarse</p>
+  </div>
+  <div class="shot"><div class="frame"><img src="img/beedj-principal.jpg" alt="Pantalla de BeeDJ con dos decks sonando, el mixer al centro y las formas de onda arriba" width="1920" height="1080"></div></div>
+</header>
+
+<section class="band alt" id="funciones"><div class="wrap">
+  <h2>Todo lo que tiene una controladora</h2>
+  <p class="lead">El diseño sigue las recomendaciones de un DJ profesional: efectos arriba, la perilla BROWSE al centro y los pads debajo de cada plato.</p>
+  <div class="grid">
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v4"/></svg></div><h3>Dos decks idénticos</h3><p>Platos para empujar o scratchear, pitch de ±8, ±16 o ±50 %, CUE estilo CDJ, 8 hot cues y loops de ¼ a 16 beats.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-8 6 16 3-8h3"/></svg></div><h3>BPM y sync al instante</h3><p>Detecta el BPM y el primer beat de cada tema. SYNC iguala el tempo y cuadra los beats de los dos decks.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="7" width="4" height="3" rx="1"/><rect x="10" y="13" width="4" height="3" rx="1"/><rect x="16" y="9" width="4" height="3" rx="1"/></svg></div><h3>Mixer completo</h3><p>Gain, EQ de 3 bandas con KILL, filtro, vúmetros, crossfader con curva suave o de corte y pre-escucha con auriculares.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3>Efectos al beat</h3><p>ECHO, FLANGER, REVERB y BRAKE con duración en beats y perilla de nivel, para cada deck.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></div><h3>Tu música, por carpetas</h3><p>Agregás tu carpeta de MP3, WAV, FLAC o M4A y BeeDJ la recuerda. Anda rápido aunque tengas miles de temas.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div><h3>Grabá tu set</h3><p>Graba la mezcla en WAV calidad CD, directo al disco, aunque el set dure horas. Y suma un sampler con 6 sonidos.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="piloto"><div class="wrap split">
+  <div>
+    <h2>Piloto automático: un DJ que nunca se cansa</h2>
+    <p class="lead">Activalo con un botón y BeeDJ mezcla solo, tema tras tema, mientras el DJ abeja baila al compás exacto de la música.</p>
+    <ul class="check">
+      <li>Elige el próximo tema por BPM y energía</li>
+      <li>Iguala el volumen y cuadra los beats</li>
+      <li>Entra en el cambio de frase y hace el cambio de bajos</li>
+      <li>Modo alegre con riser, bocina y barrido de filtro</li>
+    </ul>
+  </div>
+  <div class="djs">
+    <figure><img src="img/dj-sleep.jpg" alt="DJ abeja durmiendo sin música" loading="lazy" width="644" height="468"><figcaption>Sin música</figcaption></figure>
+    <figure><img src="img/dj-party.jpg" alt="DJ abeja bailando con anteojos de sol" loading="lazy" width="644" height="468"><figcaption>Bailando</figcaption></figure>
+    <figure><img src="img/dj-mixing.jpg" alt="DJ abeja moviendo el crossfader" loading="lazy" width="644" height="468"><figcaption>Mezclando</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap split">
+  <div>
+    <h2>Música de internet por estilo</h2>
+    <p class="lead">Buscá por artista, tema o rango de BPM, o elegí un estilo y mirá lo más escuchado. El piloto automático también puede pinchar esa música.</p>
+    <div class="styles"><span>House</span><span>Deep House</span><span>Tech House</span><span>Techno</span><span>Latina / Reggaetón</span><span>Moombahton</span><span>Trap</span><span>Hip-Hop</span><span>Drum &amp; Bass</span><span>Disco</span><span>Pop</span><span>Lo-Fi</span><span>y 22 más</span></div>
+    <p class="req" style="margin-top:18px">La música viene de <a href="https://audius.co">Audius</a>, donde los artistas suben sus temas para escuchar gratis. Se reproduce en línea y los derechos son de cada artista.</p>
+  </div>
+  <img src="img/beedj-biblioteca.jpg" alt="Biblioteca de BeeDJ ampliada con el árbol de carpetas" loading="lazy" width="1920" height="1080" style="border-radius:14px;border:1px solid var(--line)">
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Empezá en un minuto</h2>
+  <div class="steps">
+    <div><h3>Abrí BeeDJ</h3><p>En el navegador con el botón de arriba, o instalalo en Windows y abrilo desde el escritorio.</p></div>
+    <div><h3>Agregá tu música</h3><p>Tocá <b>+ CARPETA</b> y elegí tu carpeta de música, o andá a <b>INTERNET</b> y elegí un estilo.</p></div>
+    <div><h3>A mezclar</h3><p>Cargá un tema en cada deck con la perilla BROWSE y tocá <b>SYNC</b>. O tocá <b>PILOTO AUTOMÁTICO</b> (<kbd>J</kbd>) y disfrutá.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="descargar"><div class="wrap">
+  <h2>Usalo como prefieras</h2>
+  <div class="dl">
+    <div class="f"><h3>En el navegador</h3><p class="req">Sin instalar nada. Ideal para probarlo o usarlo en cualquier computadora. Tu biblioteca y tus hot cues quedan guardados en ese navegador.</p><p class="req">Chrome o Edge en la computadora recomendado. En Firefox y Safari funciona, pero no recuerda tus carpetas entre visitas.</p><a class="btn main" href="app/">▶ Abrir BeeDJ</a></div>
+    <div class="f"><h3>Instalado en Windows</h3><p class="req">BeeDJ en su propia ventana, con acceso en el escritorio y el menú Inicio. Windows 10 u 11, con Edge (ya viene) o Chrome.</p><p class="req">El instalador no está firmado: si Windows muestra un aviso, tocá <b>Más información</b> y después <b>Ejecutar de todas formas</b>.</p><a class="btn alt" href="descargas/BeeDJ_Setup_1.3.0.exe" download>Descargar BeeDJ 1.3.0 para Windows</a></div>
+    <div class="f"><h3>En tu celular Android</h3><p class="req">La app BeeDJ: buscá canciones, armá tus listas y escuchalas sin internet. El piloto automático mezcla tus listas como un DJ, incluso con la pantalla apagada. Android 7 o superior.</p><p class="req">No está en Play Store: al abrir el archivo, Android te pide permitir la instalación desde esa app. Aceptá y listo.</p><a class="btn alt" href="descargas/BeeDJ_Android_1.1.0.apk" download>Descargar para Android</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="brand">Bee<b style="color:var(--honey);font-weight:400">DJ</b></span>
+  <span>Hecho por Speedy-Bee · 2026</span>
+  <div class="r"><a href="https://github.com/Speedy-Bee/BeeDJ">Código en GitHub</a><a href="app/">Abrir BeeDJ</a><a href="https://audius.co">Música de Audius</a></div>
+</div></footer>
+</body>
+</html>

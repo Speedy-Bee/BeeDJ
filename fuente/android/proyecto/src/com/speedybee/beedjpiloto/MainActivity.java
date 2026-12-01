@@ -1,0 +1,170 @@
+package com.speedybee.beedjpiloto;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+/** BeeDJ Piloto: la interfaz web del piloto automático dentro de un WebView. */
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";   // origen https para los archivos de la app
+    static final int REQ_FILES = 7, REQ_NOTIF = 8;
+
+    WebView web;
+    ValueCallback<Uri[]> fileCb;
+    boolean pilotOn = false;
+
+    /** WebView que nunca se da por "oculto": así el piloto sigue mezclando con la pantalla apagada. */
+    static class KeepAliveWebView extends WebView {
+        KeepAliveWebView(Context c) { super(c); }
+        @Override protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(View.VISIBLE);
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        web = new KeepAliveWebView(this);
+        web.setBackgroundColor(0xFF0D0C0A);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setTextZoom(100);
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.addJavascriptInterface(new Bridge(), "AndroidBee");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                String p = u.getPath();
+                if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
+                try {
+                    InputStream in = getAssets().open("www" + p);
+                    String mime = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "application/javascript"
+                            : p.endsWith(".css") ? "text/css" : p.endsWith(".png") ? "image/png" : "application/octet-stream";
+                    return new WebResourceResponse(mime, "utf-8", in);
+                } catch (IOException e) {
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { }
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("audio/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Elegí tus canciones"), REQ_FILES);
+                } catch (ActivityNotFoundException e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        setContentView(web);
+        if (saved == null) web.loadUrl("https://" + HOST + "/index.html");
+        else web.restoreState(saved);
+
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req != REQ_FILES) { super.onActivityResult(req, res, data); return; }
+        Uri[] out = null;
+        if (res == RESULT_OK && data != null) {
+            ClipData clip = data.getClipData();
+            if (clip != null && clip.getItemCount() > 0) {
+                out = new Uri[clip.getItemCount()];
+                for (int i = 0; i < out.length; i++) out[i] = clip.getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                out = new Uri[]{data.getData()};
+            }
+        }
+        if (fileCb != null) fileCb.onReceiveValue(out);
+        fileCb = null;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    /** Atrás no cierra la app: la manda al fondo y la música sigue. */
+    @Override
+    public void onBackPressed() {
+        moveTaskToBack(true);
+    }
+
+    @Override
+    protected void onDestroy() {
+        PlayService.stop(this);
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+
+    /** Lo llama la página: prende/apaga el servicio que mantiene vivo el sonido y actualiza la notificación. */
+    class Bridge {
+        @JavascriptInterface
+        public void update(final boolean on, final String title, final String state) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (on) {
+                        if (!pilotOn) PlayService.start(MainActivity.this, title, state);
+                        else PlayService.refresh(MainActivity.this, title, state);
+                    } else if (pilotOn) {
+                        PlayService.stop(MainActivity.this);
+                    }
+                    pilotOn = on;
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void ready() { }
+    }
+}
