@@ -15,8 +15,9 @@ const YTM = {
     $("#yIn").addEventListener("click", () => this.login());
     $("#yOut").addEventListener("click", () => this.logout());
     $("#yForm").addEventListener("submit", e => { e.preventDefault(); $("#yQ").blur(); const q = $("#yQ").value.trim(); if (q) this.open({ kind: "search", q, title: "Búsqueda: " + q }); });
-    $("#yMic").innerHTML = this.MIC;
+    $("#yMic").innerHTML = this.MIC; $("#yMic2").innerHTML = this.MIC;
     $("#yMic").addEventListener("click", () => this.dictate());
+    $("#yMic2").addEventListener("click", () => this.dictate());
     $("#yBack").addEventListener("click", () => this.home());
     $("#yMore").addEventListener("click", () => this.fetch());
     $("#yLists").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; this.open(b.dataset.k === "likes" ? { kind: "likes", title: "Videos que me gustan" } : { kind: "pl", id: b.dataset.id, title: b.dataset.t }); });
@@ -34,7 +35,7 @@ const YTM = {
   /* ---- dictado ---- */
   dictate() {
     if (window.AndroidBee && AndroidBee.voice) {
-      if (!AndroidBee.voice("¿Qué querés escuchar en YouTube?")) toast("Este celular no tiene dictado por voz. Instalá o activá la app de Google.", 3500);
+      if (!AndroidBee.voice(this.qi >= 0 ? "Decí «siguiente», «anterior», «pausa» o qué buscar" : "¿Qué querés escuchar en YouTube?")) toast("Este celular no tiene dictado por voz. Instalá o activá la app de Google.", 3500);
       return;
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;   // por si corre en un navegador
@@ -45,10 +46,30 @@ const YTM = {
     $("#yMic").classList.add("on"); r.onend = () => $("#yMic").classList.remove("on");
     r.start();
   },
-  /** Texto dictado: lo pone en el buscador y busca. */
+  /** Órdenes por voz mientras suena algo; si no es una orden, es una búsqueda. */
+  CMDS: [
+    [/^(siguiente|pr[oó]ximo|pr[oó]xima|otro|otra|cambi[aá]|cambiar|pas[aá]|salte[aá]|saltar)( (tema|canci[oó]n|video))?$/, "next"],
+    [/^(anterior|atr[aá]s|volv[eé]|el de antes|la de antes)( (tema|canci[oó]n|video))?$/, "prev"],
+    [/^(pausa|paus[aá]|par[aá]|stop|det[eé]n(e|é)?|silencio)$/, "pause"],
+    [/^(play|segu[ií]|continu[aá]|reproduc[ií]|dale)$/, "play"],
+  ],
+  command(text) {
+    const t = text.toLowerCase().normalize("NFC").replace(/[¡!¿?.,]/g, "").replace(/^(bee ?dj|beedj) /, "").trim();
+    for (const [re, cmd] of this.CMDS) if (re.test(t)) return cmd;
+    return null;
+  },
+  /** Texto dictado: una orden ("siguiente"…) o, si no, lo busca. */
   onVoice(text) {
     text = String(text || "").trim();
     if (!text) return toast("No te escuché. Probá de nuevo.");
+    const cmd = this.command(text);
+    if (cmd && this.qi >= 0) {
+      if (cmd === "next") { if (this.qi + 1 < this.queue.length || this.next) { this.nextT(); toast("Siguiente"); } else toast("No hay más en esta lista"); }
+      else if (cmd === "prev") { if (this.qi > 0) { this.play(this.qi - 1); toast("Anterior"); } else toast("Es el primero de la lista"); }
+      else if (cmd === "pause") { if (this.playing) this.player.pauseVideo(); toast("Pausa"); }
+      else if (cmd === "play") { if (!this.playing) this.player.playVideo(); }
+      return;
+    }
     $("#yQ").value = text;
     this.open({ kind: "search", q: text, title: "Búsqueda: " + text });
   },
