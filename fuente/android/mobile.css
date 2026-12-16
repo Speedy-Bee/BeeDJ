@@ -33,8 +33,8 @@ html.offline #m .offpill{display:inline-block}
 /* buscar */
 #m .sbox{display:flex;align-items:center;gap:10px;background:#F4EFE6;border-radius:12px;padding:0 14px;height:50px;color:#0D0C0A}
 #m .sbox svg{width:22px;height:22px;stroke-width:2.4}
-#sQ{flex:1;height:100%;border:0;background:transparent;font-size:16px;font-weight:600;color:#0D0C0A;outline:0;font-family:inherit}
-#sQ::-webkit-search-cancel-button{filter:invert(1)}
+#sQ,#yQ{flex:1;height:100%;border:0;background:transparent;font-size:16px;font-weight:600;color:#0D0C0A;outline:0;font-family:inherit}
+#sQ::-webkit-search-cancel-button,#yQ::-webkit-search-cancel-button{filter:invert(1)}
 #m .rhead{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;margin:6px 2px 8px}
 #m .rhead button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:18px;font-weight:900;flex:none}
 #m .gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -183,3 +183,16 @@ html.offline #m .offpill{display:inline-block}
 #mStart p{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--mut)}
 #mStart button{margin-top:18px;height:58px;padding:0 34px;border-radius:999px;border:0;font-size:17px;font-weight:900;letter-spacing:1px;color:var(--ink);background:linear-gradient(180deg,#FFC94A,#EBA91D);box-shadow:0 6px 24px rgba(242,181,48,.35)}
 html.mobile.ready #mStart{display:none}
+/* youtube */
+#yBox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#yBox iframe,#yPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+#m .ynow{display:flex;align-items:center;gap:6px;margin-top:8px}
+#m .ynow button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+#m .ynow button svg{width:26px;height:26px}
+#m #yPlay{background:var(--honey);color:var(--ink)}
+#m .ytxt{color:var(--mut);font-size:15px;line-height:1.45;margin:6px 2px 14px}
+#m .ybig{width:100%;height:58px;border-radius:16px;border:0;font-size:16px;font-weight:900;letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#FF3B3B,#D81F1F);box-shadow:0 6px 22px rgba(255,40,40,.3)}
+#m #yForm{margin:10px 0}
+#m #yLists .lcard{margin-bottom:4px}
+#m #yHome,#m #yList,#m #yLogin{display:flex;flex-direction:column;gap:6px}
+#m #yHome[hidden],#m #yList[hidden],#m #yLogin[hidden],#m #yNow[hidden]{display:none}

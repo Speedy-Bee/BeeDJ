@@ -75,11 +75,12 @@ const Mobile = {
     txt("mBpm", cur && cur.bpm ? cur.effBpm.toFixed(1) + " BPM" : "— BPM");
     $("#mXf").style.left = (Mixer.x * 100).toFixed(1) + "%";
     $("#mMix").disabled = !on || !!m || !AutoDJ.plan; $("#mOther").disabled = !on || !!m || AutoDJ.preparing;
-    Music.sync();
+    Music.sync(); YTM.sync();
     // aviso a Android: notificación y mantener el sonido con la pantalla apagada (piloto o reproductor)
     const pc = Player.cur, pl = Player.playing;
     const nt = on ? curT : pc, nm = t => t ? (t.artist ? t.artist + " – " : "") + t.title : "";
-    const alive = on || pl, title = nm(nt), st = on ? "PILOTO · " + state : pl ? "REPRODUCIENDO" : "";
+    const yt = !on && !pl && YTM.playing;
+    const alive = on || pl || yt, title = yt ? YTM.title : nm(nt), st = on ? "PILOTO · " + state : pl ? "REPRODUCIENDO" : yt ? "YOUTUBE" : "";
     const sig = alive + "|" + title + "|" + st;
     if (window.AndroidBee && (force || sig !== this.last.sig)) { this.last.sig = sig; try { AndroidBee.update(alive, title, st); } catch (e) {} }
     if (force) this.marks();

@@ -13,7 +13,7 @@ def rep(old, new, count=1):
 
 css = open(os.path.join(HERE, "mobile.css"), encoding="utf-8").read()
 html = open(os.path.join(HERE, "mobile.html"), encoding="utf-8").read()
-js = open(os.path.join(HERE, "music.js"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "mobile.js"), encoding="utf-8").read()
+js = open(os.path.join(HERE, "music.js"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "youtube.js"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "mobile.js"), encoding="utf-8").read()
 
 # 1) pantalla de celular
 rep('<meta name="viewport" content="width=device-width, initial-scale=1">',

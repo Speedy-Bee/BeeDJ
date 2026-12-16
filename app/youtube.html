@@ -119,6 +119,8 @@ function readRedirect(){
   if (!location.hash || location.hash.length < 2) return;
   const p = new URLSearchParams(location.hash.slice(1));
   history.replaceState(null, "", location.pathname + location.search);
+  // Login empezado desde la app de Android: el token vuelve a la app, no se guarda acá.
+  if ((p.get("state") || "").startsWith("android.")) { toAndroid(p); return "android"; }
   const expected = store.get("bdj_yt_state");
   store.del("bdj_yt_state");
   if (p.get("error")) {
@@ -136,6 +138,18 @@ function readRedirect(){
   const exp = Date.now() + (parseInt(p.get("expires_in"), 10) || 3600) * 1000 - 60000;
   store.set("bdj_yt_token", tok);
   store.set("bdj_yt_exp", String(exp));
+}
+function toAndroid(p){
+  const q = new URLSearchParams();
+  for (const k of ["access_token", "expires_in", "state", "error"]) if (p.get(k)) q.set(k, p.get(k));
+  const url = "intent://auth?" + q.toString() + "#Intent;scheme=beedjyt;package=com.speedybee.beedjpiloto;end";
+  document.body.innerHTML = '<div id="top"><span class="brand">Bee<b>DJ</b></span><span class="sub">YOUTUBE</span></div>' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 24px;text-align:center">' +
+    '<h1 style="font-size:24px;color:var(--disp)">' + (p.get("error") ? "No se conectó YouTube" : "¡Listo! Volvé a BeeDJ") + '</h1>' +
+    '<a id="back"><button class="pri" style="height:52px;font-size:16px;padding:0 28px">ABRIR BEEDJ</button></a>' +
+    '<p style="color:var(--muted);max-width:420px;line-height:1.5">Si la app no se abre sola, tocá el botón.</p></div>';
+  document.getElementById("back").href = url;
+  location.href = url;
 }
 function token(){
   const t = store.get("bdj_yt_token"), e = +store.get("bdj_yt_exp");
@@ -319,7 +333,7 @@ $("search").onsubmit = e => {
   openList({ kind: "search", q, title: "Búsqueda: " + q }, null);
 };
 
-readRedirect();
+if (readRedirect() === "android") throw new Error("vuelta a la app de Android");
 if (token()) showApp(); else showLogin();
 const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
 </script>
