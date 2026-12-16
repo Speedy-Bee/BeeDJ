@@ -10,8 +10,10 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -22,13 +24,15 @@ import android.webkit.WebViewClient;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 
 import org.json.JSONObject;
 
 /** BeeDJ Piloto: la interfaz web del piloto automático dentro de un WebView. */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";   // origen https para los archivos de la app
-    static final int REQ_FILES = 7, REQ_NOTIF = 8;
+    static final int REQ_FILES = 7, REQ_NOTIF = 8, REQ_VOICE = 9, REQ_LOC = 10;
+    GeolocationPermissions.Callback geoCb; String geoOrigin;
 
     WebView web;
     ValueCallback<Uri[]> fileCb;
@@ -57,6 +61,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setTextZoom(100);
+        s.setGeolocationEnabled(true);
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(new Bridge(), "AndroidBee");
 
@@ -87,6 +92,17 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            /** El mapa del modo manejo pide la ubicación: se la damos a la página de la app si Android lo permite. */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (!("https://" + HOST + "/").startsWith(origin)) { cb.invoke(origin, false, false); return; }
+                if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    cb.invoke(origin, true, false); return;
+                }
+                geoCb = cb; geoOrigin = origin;
+                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
@@ -132,6 +148,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_VOICE) {
+            String text = "";
+            if (res == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+            if (web != null) web.evaluateJavascript("typeof YTM !== 'undefined' ? YTM.onVoice(" + JSONObject.quote(text) + ") : 0", null);
+            return;
+        }
         if (req != REQ_FILES) { super.onActivityResult(req, res, data); return; }
         Uri[] out = null;
         if (res == RESULT_OK && data != null) {
@@ -145,6 +170,16 @@ public class MainActivity extends Activity {
         }
         if (fileCb != null) fileCb.onReceiveValue(out);
         fileCb = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == REQ_LOC && geoCb != null) {
+            boolean ok = false;
+            for (int r : res) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
+            geoCb.invoke(geoOrigin, ok, false);
+            geoCb = null;
+        }
     }
 
     @Override
@@ -189,6 +224,32 @@ public class MainActivity extends Activity {
         /** Devuelve (una sola vez) el login de YouTube con el que se abrió la app. */
         @JavascriptInterface
         public String ytTake() { String q = ytPending; ytPending = null; return q; }
+
+        /** Dictado: abre el reconocedor de voz del celular y devuelve el texto a YTM.onVoice(). */
+        @JavascriptInterface
+        public boolean voice(final String prompt) {
+            final Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt == null ? "" : prompt);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            final boolean[] ok = {true};
+            try { startActivityForResult(i, REQ_VOICE); } catch (ActivityNotFoundException e) { ok[0] = false; }
+            return ok[0];
+        }
+
+        /** Empieza la navegación paso a paso en Google Maps hacia el destino dictado. */
+        @JavascriptInterface
+        public boolean navigate(String dest) {
+            if (dest == null || dest.trim().isEmpty()) return false;
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(dest.trim()) + "&mode=d"));
+            i.setPackage("com.google.android.apps.maps");
+            try { startActivity(i); return true; } catch (ActivityNotFoundException e) { }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=" + Uri.encode(dest.trim()))));
+                return true;
+            } catch (ActivityNotFoundException e) { return false; }
+        }
 
         /** Abre el inicio de sesión de Google en el navegador (Google no lo permite dentro de un WebView). */
         @JavascriptInterface
