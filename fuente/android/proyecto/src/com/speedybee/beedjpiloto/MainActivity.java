@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -30,7 +31,8 @@ import org.json.JSONObject;
 /** BeeDJ Piloto: la interfaz web del piloto automático dentro de un WebView. */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";   // origen https para los archivos de la app
-    static final int REQ_FILES = 7, REQ_NOTIF = 8, REQ_VOICE = 9;
+    static final int REQ_FILES = 7, REQ_NOTIF = 8, REQ_VOICE = 9, REQ_LOC = 10;
+    GeolocationPermissions.Callback geoCb; String geoOrigin;
 
     WebView web;
     ValueCallback<Uri[]> fileCb;
@@ -59,6 +61,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setTextZoom(100);
+        s.setGeolocationEnabled(true);
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(new Bridge(), "AndroidBee");
 
@@ -89,6 +92,17 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            /** El mapa del modo manejo pide la ubicación: se la damos a la página de la app si Android lo permite. */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (!("https://" + HOST + "/").startsWith(origin)) { cb.invoke(origin, false, false); return; }
+                if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    cb.invoke(origin, true, false); return;
+                }
+                geoCb = cb; geoOrigin = origin;
+                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
@@ -159,6 +173,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == REQ_LOC && geoCb != null) {
+            boolean ok = false;
+            for (int r : res) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
+            geoCb.invoke(geoOrigin, ok, false);
+            geoCb = null;
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
@@ -212,6 +236,19 @@ public class MainActivity extends Activity {
             final boolean[] ok = {true};
             try { startActivityForResult(i, REQ_VOICE); } catch (ActivityNotFoundException e) { ok[0] = false; }
             return ok[0];
+        }
+
+        /** Empieza la navegación paso a paso en Google Maps hacia el destino dictado. */
+        @JavascriptInterface
+        public boolean navigate(String dest) {
+            if (dest == null || dest.trim().isEmpty()) return false;
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(dest.trim()) + "&mode=d"));
+            i.setPackage("com.google.android.apps.maps");
+            try { startActivity(i); return true; } catch (ActivityNotFoundException e) { }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=" + Uri.encode(dest.trim()))));
+                return true;
+            } catch (ActivityNotFoundException e) { return false; }
         }
 
         /** Abre el inicio de sesión de Google en el navegador (Google no lo permite dentro de un WebView). */

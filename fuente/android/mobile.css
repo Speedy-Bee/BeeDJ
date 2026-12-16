@@ -183,20 +183,39 @@ html.offline #m .offpill{display:inline-block}
 #mStart p{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--mut)}
 #mStart button{margin-top:18px;height:58px;padding:0 34px;border-radius:999px;border:0;font-size:17px;font-weight:900;letter-spacing:1px;color:var(--ink);background:linear-gradient(180deg,#FFC94A,#EBA91D);box-shadow:0 6px 24px rgba(242,181,48,.35)}
 html.mobile.ready #mStart{display:none}
-/* youtube */
-#yBox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+/* manejo: youtube + mapa */
+#vYT.on{display:flex!important;flex-direction:column}
+#m #yWrap{flex:1;min-height:0;width:100%}
+#m #yDrive{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+#m #yDrive[hidden],#m #yBrowse[hidden],#m #yLogin[hidden],#m #yList[hidden],#m #yHome[hidden],#m #yDest[hidden]{display:none}
+#yBox{position:relative;width:100%;aspect-ratio:16/9;max-height:28vh;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);flex:none}
 #yBox iframe,#yPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
-#m .ynow{display:flex;align-items:center;gap:6px;margin-top:8px}
-#m .ynow button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+#yBox .yph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3A2E16}
+#yBox .yph svg{width:56px;height:56px}
+#m .ynow{display:flex;align-items:center;gap:4px;flex:none}
+#m .ynow .tm b{font-size:17px}
+#m .ynow button{width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:var(--txt);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
 #m .ynow button svg{width:26px;height:26px}
 #m #yPlay{background:var(--honey);color:var(--ink)}
+#m #yUp{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex:none}
+#m #yUp .lbl{margin:0;color:var(--honey);flex:none}
+#m #yUp .tm b{font-size:16px}
+#m #yMicBig{flex:none;height:96px;border:0;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--ink);font-size:21px;font-weight:900;letter-spacing:1.2px;
+  background:linear-gradient(180deg,#FFC94A,#EBA91D);box-shadow:0 8px 26px rgba(242,181,48,.35),inset 0 -4px 0 rgba(0,0,0,.18)}
+#m #yMicBig .mic svg{width:46px;height:46px;stroke-width:2.2}
+#m #yMicBig.on{background:linear-gradient(180deg,#FF5A5A,#D81F1F);color:#fff}
+#m #yMapBox{position:relative;flex:1;min-height:150px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#1A1814}
+#m #yMap{position:absolute;inset:0;width:100%;height:100%;border:0}
+#m #yDest{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;background:rgba(13,12,10,.92);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+#m #yDest .tm b{font-size:16px}
+#m #yGo{height:52px;padding:0 22px;border:0;border-radius:12px;background:#2BB34A;color:#fff;font-size:18px;font-weight:900;letter-spacing:1px;flex:none}
+#m #yCancel{width:44px;height:52px;border:0;border-radius:12px;background:var(--card2);color:var(--txt);font-size:18px;flex:none}
+#m .ytools{display:flex;gap:8px;flex:none}
+#m .ytools button{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12px;font-weight:800;letter-spacing:.5px}
+#m .ytools #yOut{flex:none;padding:0 14px}
+#m #yBrowse,#m #yHome,#m #yList,#m #yLogin{display:flex;flex-direction:column;gap:8px}
+#m #yBrowse{height:100%;overflow-y:auto}
 #m .ytxt{color:var(--mut);font-size:15px;line-height:1.45;margin:6px 2px 14px}
 #m .ybig{width:100%;height:58px;border-radius:16px;border:0;font-size:16px;font-weight:900;letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#FF3B3B,#D81F1F);box-shadow:0 6px 22px rgba(255,40,40,.3)}
-#m #yForm{margin:10px 0}
-#m #yLists .lcard{margin-bottom:4px}
-#m #yHome,#m #yList,#m #yLogin{display:flex;flex-direction:column;gap:6px}
-#m #yHome[hidden],#m #yList[hidden],#m #yLogin[hidden],#m #yNow[hidden]{display:none}
-#m #yMic{width:40px;height:40px;margin-right:-8px;border:0;border-radius:50%;background:var(--honey);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
-#m #yMic svg{width:22px;height:22px;stroke-width:2.2}
-#m #yMic2{background:var(--card2);color:var(--honey)}
-#m #yMic.on{background:#FF3B3B;color:#fff}
+#m #yForm{margin:6px 0}
+html.mobile.drivetab #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));font-size:17px;font-weight:700}

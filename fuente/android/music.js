@@ -259,6 +259,7 @@ const IC = {
   more: '<svg viewBox="0 0 24 24" class="i fill"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   down: '<svg viewBox="0 0 24 24" class="i"><path d="M5 9l7 7 7-7"/></svg>',
   yt: '<svg viewBox="0 0 24 24" class="i"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" style="fill:currentColor;stroke:none"/></svg>',
+  car: '<svg viewBox="0 0 24 24" class="i"><path d="M5 11l1.6-4.2A2 2 0 018.5 5.5h7a2 2 0 011.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2"/><circle cx="7.5" cy="14" r="1" style="fill:currentColor"/><circle cx="16.5" cy="14" r="1" style="fill:currentColor"/></svg>',
   plus: '<svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
@@ -317,6 +318,7 @@ const Music = {
   },
   show(v) {
     this.tab = v; Mobile.tab = v;
+    document.documentElement.classList.toggle("drivetab", v === "vYT");
     $$("#m .view").forEach(x => x.classList.toggle("on", x.id === v));
     $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "vLists") this.renderLists();
