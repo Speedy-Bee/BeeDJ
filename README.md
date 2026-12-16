@@ -4,7 +4,7 @@
 
 ▶ **Usalo en el navegador:** https://speedy-bee.github.io/BeeDJ/app/
 ⬇ **Descargalo para Windows:** [BeeDJ_Setup_1.3.0.exe](descargas/BeeDJ_Setup_1.3.0.exe)
-📱 **Descargar para Android:** [BeeDJ_Android_1.1.0.apk](descargas/BeeDJ_Android_1.1.0.apk)
+📱 **Descargar para Android:** [BeeDJ_Android_1.2.0.apk](descargas/BeeDJ_Android_1.2.0.apk)
 🌐 **Página:** https://speedy-bee.github.io/BeeDJ/
 
 ![BeeDJ](img/beedj-principal.jpg)
@@ -25,10 +25,11 @@
 
 ## App para Android
 
-BeeDJ para el celular (Android 7 o superior), con tres pestañas:
+BeeDJ para el celular (Android 7 o superior), con cuatro pestañas:
 
 - **Buscar:** canciones de Audius por nombre o por estilo.
 - **Mis listas:** creá listas, ordenalas y escuchalas **sin internet** (las canciones se guardan dentro de la app). También podés sumar canciones que ya tenés en el celular.
+- **YouTube:** conectá tu cuenta y escuchá tus playlists, los videos que te gustan o lo que busques, con el reproductor de YouTube.
 - **Piloto:** el piloto automático mezcla una de tus listas o música de internet por estilo, como un DJ, con el DJ abeja animado. Sigue sonando con la pantalla apagada.
 
 Se instala desde el archivo `.apk` (no está en Play Store). El código está en `fuente/android/`.

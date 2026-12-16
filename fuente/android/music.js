@@ -258,6 +258,7 @@ const IC = {
   ok: '<svg viewBox="0 0 24 24" class="i fill ok"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3" style="fill:none;stroke:#0D0C0A;stroke-width:2.4"/></svg>',
   more: '<svg viewBox="0 0 24 24" class="i fill"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   down: '<svg viewBox="0 0 24 24" class="i"><path d="M5 9l7 7 7-7"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" class="i"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" style="fill:currentColor;stroke:none"/></svg>',
   plus: '<svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
@@ -310,6 +311,8 @@ const Music = {
     sk.addEventListener("input", () => { this.seeking = true; const d = Player.el.duration || 0; $("#fEl").textContent = fmtTime(sk.value / 1000 * d, false); });
     sk.addEventListener("change", () => { Player.seek(sk.value / 1000); this.seeking = false; });
     addEventListener("online", () => this.refresh()); addEventListener("offline", () => this.refresh());
+    $(".ysi").innerHTML = IC.search;
+    YTM.init();
     this.refresh();
   },
   show(v) {

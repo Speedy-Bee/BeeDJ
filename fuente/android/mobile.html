@@ -34,6 +34,36 @@
       </div>
     </div></section>
 
+    <!-- YOUTUBE -->
+    <section class="view" id="vYT"><div class="wrap">
+      <header><img src="data:image/png;base64,{{BADGE96}}" alt=""><div class="brand">Bee<b>DJ</b></div><span class="tag">YOUTUBE</span></header>
+      <div id="yNow" hidden>
+        <div id="yBox"><div id="yPlayer"></div></div>
+        <div class="ynow"><div class="tm"><b id="yNowT"></b><span id="yNowA"></span></div>
+          <button id="yPrev" aria-label="Anterior"></button><button id="yPlay" aria-label="Reproducir/pausar"></button><button id="yNext" aria-label="Siguiente"></button></div>
+      </div>
+      <div id="yLogin">
+        <h1>YouTube</h1>
+        <p class="ytxt">Conectá tu cuenta para escuchar tus playlists y los videos que te gustan. BeeDJ solo pide permiso de lectura.</p>
+        <button id="yIn" class="ybig">CONECTAR CON YOUTUBE</button>
+        <div class="note">Se abre el navegador para iniciar sesión con Google; después volvés solo a BeeDJ.</div>
+      </div>
+      <div id="yHome" hidden>
+        <h1>YouTube</h1>
+        <div class="note" id="yWho"></div>
+        <form id="yForm" class="sbox"><span class="ysi"></span><input id="yQ" type="search" placeholder="Buscar en YouTube" enterkeyhint="search" autocomplete="off"></form>
+        <div id="yLists"></div>
+      </div>
+      <div id="yList" hidden>
+        <button class="back" id="yBack">← YouTube</button>
+        <h1 id="yTitle"></h1><div class="note" id="yInfo"></div>
+        <div id="yRows"></div>
+        <div class="row2"><button id="yMore" hidden>CARGAR MÁS</button></div>
+      </div>
+      <div class="lsmall"><button id="yOut" hidden>Desconectar YouTube</button></div>
+      <div class="note center">Los videos suenan con el reproductor de YouTube: no pasan por el piloto ni se descargan.</div>
+    </div></section>
+
     <!-- PILOTO -->
     <section class="view" id="vPilot"><div class="wrap">
       <header><img src="data:image/png;base64,{{BADGE96}}" alt=""><div class="brand">Bee<b>DJ</b></div><span class="tag">PILOTO AUTOMÁTICO</span></header>
@@ -80,6 +110,7 @@
   <nav id="nav">
     <button data-v="vSearch" data-i="search" data-l="Buscar" class="on"></button>
     <button data-v="vLists" data-i="lists" data-l="Mis listas"></button>
+    <button data-v="vYT" data-i="yt" data-l="YouTube"></button>
     <button data-v="vPilot" data-i="bee" data-l="Piloto"></button>
   </nav>
 </div>
