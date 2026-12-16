@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -22,13 +23,14 @@ import android.webkit.WebViewClient;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 
 import org.json.JSONObject;
 
 /** BeeDJ Piloto: la interfaz web del piloto automático dentro de un WebView. */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";   // origen https para los archivos de la app
-    static final int REQ_FILES = 7, REQ_NOTIF = 8;
+    static final int REQ_FILES = 7, REQ_NOTIF = 8, REQ_VOICE = 9;
 
     WebView web;
     ValueCallback<Uri[]> fileCb;
@@ -132,6 +134,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_VOICE) {
+            String text = "";
+            if (res == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+            if (web != null) web.evaluateJavascript("typeof YTM !== 'undefined' ? YTM.onVoice(" + JSONObject.quote(text) + ") : 0", null);
+            return;
+        }
         if (req != REQ_FILES) { super.onActivityResult(req, res, data); return; }
         Uri[] out = null;
         if (res == RESULT_OK && data != null) {
@@ -189,6 +200,19 @@ public class MainActivity extends Activity {
         /** Devuelve (una sola vez) el login de YouTube con el que se abrió la app. */
         @JavascriptInterface
         public String ytTake() { String q = ytPending; ytPending = null; return q; }
+
+        /** Dictado: abre el reconocedor de voz del celular y devuelve el texto a YTM.onVoice(). */
+        @JavascriptInterface
+        public boolean voice(final String prompt) {
+            final Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt == null ? "" : prompt);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            final boolean[] ok = {true};
+            try { startActivityForResult(i, REQ_VOICE); } catch (ActivityNotFoundException e) { ok[0] = false; }
+            return ok[0];
+        }
 
         /** Abre el inicio de sesión de Google en el navegador (Google no lo permite dentro de un WebView). */
         @JavascriptInterface

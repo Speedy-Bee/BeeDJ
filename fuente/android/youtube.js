@@ -15,6 +15,8 @@ const YTM = {
     $("#yIn").addEventListener("click", () => this.login());
     $("#yOut").addEventListener("click", () => this.logout());
     $("#yForm").addEventListener("submit", e => { e.preventDefault(); $("#yQ").blur(); const q = $("#yQ").value.trim(); if (q) this.open({ kind: "search", q, title: "Búsqueda: " + q }); });
+    $("#yMic").innerHTML = this.MIC;
+    $("#yMic").addEventListener("click", () => this.dictate());
     $("#yBack").addEventListener("click", () => this.home());
     $("#yMore").addEventListener("click", () => this.fetch());
     $("#yLists").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; this.open(b.dataset.k === "likes" ? { kind: "likes", title: "Videos que me gustan" } : { kind: "pl", id: b.dataset.id, title: b.dataset.t }); });
@@ -26,6 +28,29 @@ const YTM = {
     // si la app se abrió desde el navegador con el login hecho
     if (window.AndroidBee && AndroidBee.ytTake) try { const q = AndroidBee.ytTake(); if (q) this.onAuth(q); } catch (e) {}
     this.render();
+  },
+
+  MIC: '<svg viewBox="0 0 24 24" class="i"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg>',
+  /* ---- dictado ---- */
+  dictate() {
+    if (window.AndroidBee && AndroidBee.voice) {
+      if (!AndroidBee.voice("¿Qué querés escuchar en YouTube?")) toast("Este celular no tiene dictado por voz. Instalá o activá la app de Google.", 3500);
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;   // por si corre en un navegador
+    if (!SR) return toast("El dictado por voz no está disponible acá");
+    const r = new SR(); r.lang = "es-AR"; r.maxAlternatives = 1;
+    r.onresult = e => this.onVoice(e.results[0][0].transcript);
+    r.onerror = () => toast("No te escuché. Probá de nuevo.");
+    $("#yMic").classList.add("on"); r.onend = () => $("#yMic").classList.remove("on");
+    r.start();
+  },
+  /** Texto dictado: lo pone en el buscador y busca. */
+  onVoice(text) {
+    text = String(text || "").trim();
+    if (!text) return toast("No te escuché. Probá de nuevo.");
+    $("#yQ").value = text;
+    this.open({ kind: "search", q: text, title: "Búsqueda: " + text });
   },
 
   /* ---- sesión ---- */

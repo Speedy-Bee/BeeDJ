@@ -196,3 +196,6 @@ html.mobile.ready #mStart{display:none}
 #m #yLists .lcard{margin-bottom:4px}
 #m #yHome,#m #yList,#m #yLogin{display:flex;flex-direction:column;gap:6px}
 #m #yHome[hidden],#m #yList[hidden],#m #yLogin[hidden],#m #yNow[hidden]{display:none}
+#m #yMic{width:40px;height:40px;margin-right:-8px;border:0;border-radius:50%;background:var(--honey);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+#m #yMic svg{width:22px;height:22px;stroke-width:2.2}
+#m #yMic.on{background:#FF3B3B;color:#fff}
